@@ -8,7 +8,7 @@ import TeacherAttendance from './TeacherAttendance';
 import { getMe, logout } from './api';
 import StudentAttendance from './StudentAttendance';
 import AdminRegistrations from './AdminRegistrations';
-
+import AdminEnrollment from './AdminEnrollment';
 
 function homeFor(user) {
   if (!user) return '/login';
@@ -47,7 +47,7 @@ function App() {
           path="/login"
           element={user ? <Navigate to={homeFor(user)} replace /> : <Login onLoggedIn={setUser} />}
         />
-       <Route path="/admin" element={guard('ROLE_ADMIN', 'Admin dashboard', <AdminRegistrations />)} />
+       <Route path="/admin" element={guard('ROLE_ADMIN', 'Admin dashboard', <><AdminRegistrations /><AdminEnrollment /></>)} />
         <Route path="/teacher" element={guard('ROLE_TEACHER', 'Teacher dashboard', <TeacherAttendance />)} />
       <Route path="/student" element={guard('ROLE_STUDENT', 'Student dashboard', <StudentAttendance />)} />
         <Route path="*" element={<Navigate to="/" replace />} />
