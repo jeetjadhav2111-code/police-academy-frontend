@@ -9,6 +9,7 @@ import StudentAttendance from './StudentAttendance';
 import AdminRegistrations from './AdminRegistrations';
 import AdminEnrollment from './AdminEnrollment';
 import AdminActivation from './AdminActivation';
+import AdminReports from './AdminReports';
 import Activate from './Activate';
 import ForgotPassword from './ForgotPassword';
 import { getMe, logout } from './api';
@@ -46,6 +47,7 @@ function App() {
       <AdminRegistrations />
       <AdminEnrollment />
       <AdminActivation />
+      <AdminReports />
     </>
   );
 
