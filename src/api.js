@@ -1,5 +1,23 @@
 const headers = { 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest' };
 
+async function request(url, options = {}) {
+  const res = await fetch(url, { headers, ...options });
+  if (!res.ok) {
+    const error = new Error('Request failed');
+    error.status = res.status;
+    throw error;
+  }
+  return res.json();
+}
+
+export function apiGet(url) {
+  return request(url);
+}
+
+export function apiPost(url, body) {
+  return request(url, { method: 'POST', body: JSON.stringify(body) });
+}
+
 export async function getMe() {
   const res = await fetch('/api/auth/me', { headers });
   if (res.status === 401) return null;

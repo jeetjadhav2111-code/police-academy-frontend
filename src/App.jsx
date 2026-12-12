@@ -4,7 +4,11 @@ import Home from './Home';
 import Login from './Login';
 import Dashboard from './Dashboard';
 import RegistrationForm from './RegistrationForm';
+import TeacherAttendance from './TeacherAttendance';
 import { getMe, logout } from './api';
+import StudentAttendance from './StudentAttendance';
+import AdminRegistrations from './AdminRegistrations';
+
 
 function homeFor(user) {
   if (!user) return '/login';
@@ -26,10 +30,10 @@ function App() {
     setUser(null);
   }
 
-  function guard(role, title) {
+  function guard(role, title, content) {
     if (!user) return <Navigate to="/login" replace />;
     if (!user.roles.includes(role)) return <Navigate to={homeFor(user)} replace />;
-    return <Dashboard title={title} user={user} onLogout={handleLogout} />;
+    return <Dashboard title={title} user={user} onLogout={handleLogout}>{content}</Dashboard>;
   }
 
   if (user === undefined) return <p>Loading...</p>;
@@ -43,9 +47,9 @@ function App() {
           path="/login"
           element={user ? <Navigate to={homeFor(user)} replace /> : <Login onLoggedIn={setUser} />}
         />
-        <Route path="/admin" element={guard('ROLE_ADMIN', 'Admin dashboard')} />
-        <Route path="/teacher" element={guard('ROLE_TEACHER', 'Teacher dashboard')} />
-        <Route path="/student" element={guard('ROLE_STUDENT', 'Student dashboard')} />
+       <Route path="/admin" element={guard('ROLE_ADMIN', 'Admin dashboard', <AdminRegistrations />)} />
+        <Route path="/teacher" element={guard('ROLE_TEACHER', 'Teacher dashboard', <TeacherAttendance />)} />
+      <Route path="/student" element={guard('ROLE_STUDENT', 'Student dashboard', <StudentAttendance />)} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </BrowserRouter>
