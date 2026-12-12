@@ -1,25 +1,54 @@
 import { useEffect, useState } from 'react';
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import Home from './Home';
+import Login from './Login';
+import Dashboard from './Dashboard';
 import RegistrationForm from './RegistrationForm';
+import { getMe, logout } from './api';
+
+function homeFor(user) {
+  if (!user) return '/login';
+  if (user.roles.includes('ROLE_ADMIN')) return '/admin';
+  if (user.roles.includes('ROLE_TEACHER')) return '/teacher';
+  if (user.roles.includes('ROLE_STUDENT')) return '/student';
+  return '/login';
+}
+
 function App() {
-  const [message, setMessage] = useState('Connecting to backend...');
+  const [user, setUser] = useState(undefined);
 
   useEffect(() => {
-    fetch('/api/health')
-      .then((response) => {
-        if (!response.ok) throw new Error('Request failed');
-        return response.text();
-      })
-      .then(setMessage)
-      .catch(() => setMessage('Cannot connect to backend'));
+    getMe().then(setUser).catch(() => setUser(null));
   }, []);
 
+  async function handleLogout() {
+    await logout();
+    setUser(null);
+  }
+
+  function guard(role, title) {
+    if (!user) return <Navigate to="/login" replace />;
+    if (!user.roles.includes(role)) return <Navigate to={homeFor(user)} replace />;
+    return <Dashboard title={title} user={user} onLogout={handleLogout} />;
+  }
+
+  if (user === undefined) return <p>Loading...</p>;
+
   return (
-    <div>
-      <h1>Welcome to Police Academy</h1>
-      <p>Train Hard. Serve with Pride.</p>
-      <p>{message}</p>
-      <RegistrationForm />
-    </div>
+    <BrowserRouter>
+      <Routes>
+        <Route path="/" element={<Home />} />
+        <Route path="/register" element={<RegistrationForm />} />
+        <Route
+          path="/login"
+          element={user ? <Navigate to={homeFor(user)} replace /> : <Login onLoggedIn={setUser} />}
+        />
+        <Route path="/admin" element={guard('ROLE_ADMIN', 'Admin dashboard')} />
+        <Route path="/teacher" element={guard('ROLE_TEACHER', 'Teacher dashboard')} />
+        <Route path="/student" element={guard('ROLE_STUDENT', 'Student dashboard')} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </BrowserRouter>
   );
 }
 
