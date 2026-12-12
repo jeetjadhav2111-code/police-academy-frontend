@@ -99,6 +99,20 @@ function AdminRegistrations() {
         <div style={{ border: '1px solid #ccc', padding: 16 }}>
           <h4>{review.reg.full_name}</h4>
           <p>Email: {review.reg.email}. Check the old academy records before deciding.</p>
+                    <p>
+            Files:{' '}
+            <a href={`/api/admin/registrations/${review.reg.id}/files/photo`} target="_blank" rel="noreferrer">Photo</a>
+            {' | '}
+            <a href={`/api/admin/registrations/${review.reg.id}/files/receipt`} target="_blank" rel="noreferrer">Receipt</a>
+            {' '}(if a link shows "not found", no file was uploaded)
+          </p>
+                    <p>
+            Files:{' '}
+            <a href={`/api/admin/registrations/${review.reg.id}/files/photo`} target="_blank" rel="noreferrer">Photo</a>
+            {' | '}
+            <a href={`/api/admin/registrations/${review.reg.id}/files/receipt`} target="_blank" rel="noreferrer">Receipt</a>
+            {' '}(if a link shows "not found", no file was uploaded)
+          </p>
           {review.reg.status === 'CORRECTION_REQUESTED' && (
             <p><em>Waiting for the student to correct this. You can still approve, reject, or send a new request.</em></p>
           )}

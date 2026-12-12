@@ -11,7 +11,7 @@ const emptyForm = {
   admissionCategory: 'GROUND',
   previousCourse: '',
   previousBatch: '',
-  enrollmentStatus: '', 
+  enrollmentStatus: '',
   guardianName: '',
   emergencyContact: '',
   declarationAccepted: false,
@@ -19,6 +19,8 @@ const emptyForm = {
 
 function RegistrationForm() {
   const [form, setForm] = useState(emptyForm);
+  const [photo, setPhoto] = useState(null);
+  const [receipt, setReceipt] = useState(null);
   const [message, setMessage] = useState('');
   const [isError, setIsError] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -33,21 +35,29 @@ function RegistrationForm() {
     setSubmitting(true);
     setMessage('');
     try {
+      const data = new FormData();
+      data.append('data', new Blob([JSON.stringify(form)], { type: 'application/json' }));
+      if (photo) data.append('photo', photo);
+      if (receipt) data.append('receipt', receipt);
       const response = await fetch('/api/registrations/existing', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(form),
+        body: data,
       });
       if (response.status === 201) {
         setIsError(false);
         setMessage('Registration submitted. The academy will verify your details.');
         setForm(emptyForm);
+        setPhoto(null);
+        setReceipt(null);
       } else if (response.status === 409) {
         setIsError(true);
         setMessage('You have already submitted this registration.');
+      } else if (response.status === 413) {
+        setIsError(true);
+        setMessage('A file is too large. Each file must be 3 MB or less.');
       } else if (response.status === 400) {
         setIsError(true);
-        setMessage('Please check your details. Mobile numbers must be 10 digits.');
+        setMessage('Please check your details and files. Mobile numbers must be 10 digits.');
       } else {
         throw new Error('Server error');
       }
@@ -103,6 +113,16 @@ function RegistrationForm() {
       </label>
       <label>Enrollment status
         <input style={field} name="enrollmentStatus" value={form.enrollmentStatus} onChange={handleChange} />
+      </label>
+
+      <h3>Documents (optional)</h3>
+      <label>Photo (JPG or PNG, up to 3 MB)
+        <input style={field} type="file" accept="image/jpeg,image/png"
+               onChange={(e) => setPhoto(e.target.files[0] || null)} />
+      </label>
+      <label>Fee receipt (JPG, PNG or PDF, up to 3 MB)
+        <input style={field} type="file" accept="image/jpeg,image/png,application/pdf"
+               onChange={(e) => setReceipt(e.target.files[0] || null)} />
       </label>
 
       <h3>Additional information</h3>
