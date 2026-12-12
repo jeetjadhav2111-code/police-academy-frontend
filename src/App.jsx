@@ -12,6 +12,7 @@ import AdminActivation from './AdminActivation';
 import AdminReports from './AdminReports';
 import Activate from './Activate';
 import ForgotPassword from './ForgotPassword';
+import Correction from './Correction';
 import { getMe, logout } from './api';
 
 function homeFor(user) {
@@ -58,6 +59,7 @@ function App() {
         <Route path="/register" element={<RegistrationForm />} />
         <Route path="/activate" element={<Activate />} />
         <Route path="/forgot-password" element={<ForgotPassword />} />
+        <Route path="/correction" element={<Correction />} />
         <Route
           path="/login"
           element={user ? <Navigate to={homeFor(user)} replace /> : <Login onLoggedIn={setUser} />}
