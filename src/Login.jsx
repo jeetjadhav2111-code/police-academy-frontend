@@ -35,7 +35,7 @@ function Login({ onLoggedIn }) {
       <button type="submit" disabled={busy} style={{ padding: '10px 20px' }}>
         {busy ? 'Signing in...' : 'Sign in'}
       </button>
-      {error && <p style={{ color: 'crimson' }}>{error}</p>}
+     <p><a href="/forgot-password">Forgot password?</a></p>
     </form>
   );
 }
