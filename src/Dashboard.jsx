@@ -1,4 +1,5 @@
 import Announcements from './Announcements';
+import BatchChat from './BatchChat';
 function Dashboard({ title, user, onLogout, children }) {
   return (
     <div>
@@ -9,6 +10,7 @@ function Dashboard({ title, user, onLogout, children }) {
       </p>
       {children}
       <Announcements user={user} />
+      <BatchChat />
     </div>
   );
 }
