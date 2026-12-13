@@ -6,6 +6,8 @@ function Correction() {
   const token = params.get('token') || '';
   const [form, setForm] = useState(null);
   const [note, setNote] = useState('');
+  const [photo, setPhoto] = useState(null);
+  const [receipt, setReceipt] = useState(null);
   const [message, setMessage] = useState('');
   const [isError, setIsError] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -45,19 +47,25 @@ function Correction() {
     setBusy(true);
     setMessage('');
     try {
+      const data = new FormData();
+      data.append('data', new Blob([JSON.stringify({ ...form, token })], { type: 'application/json' }));
+      if (photo) data.append('photo', photo);
+      if (receipt) data.append('receipt', receipt);
       const res = await fetch('/api/public/corrections/submit', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...form, token }),
+        body: data,
       });
       if (res.ok) {
         setDone(true);
       } else if (res.status === 404 || res.status === 409) {
         setIsError(true);
         setMessage('This link is invalid, used or expired. Ask the academy for a new one.');
+      } else if (res.status === 413) {
+        setIsError(true);
+        setMessage('A file is too large. Each file must be 3 MB or less.');
       } else if (res.status === 400) {
         setIsError(true);
-        setMessage('Please check your details. Mobile numbers must be 10 digits.');
+        setMessage('Please check your details and files. Mobile numbers must be 10 digits.');
       } else {
         throw new Error('Server error');
       }
@@ -142,6 +150,17 @@ function Correction() {
       </label>
       <label>Enrollment status
         <input style={field} name="enrollmentStatus" value={form.enrollmentStatus} onChange={handleChange} />
+      </label>
+
+      <h3>Documents (optional)</h3>
+      <p style={{ fontSize: 14 }}>Leave these empty to keep the files you sent before.</p>
+      <label>New photo (JPG or PNG, up to 3 MB)
+        <input style={field} type="file" accept="image/jpeg,image/png"
+               onChange={(e) => setPhoto(e.target.files[0] || null)} />
+      </label>
+      <label>New fee receipt (JPG, PNG or PDF, up to 3 MB)
+        <input style={field} type="file" accept="image/jpeg,image/png,application/pdf"
+               onChange={(e) => setReceipt(e.target.files[0] || null)} />
       </label>
 
       <h3>Additional information</h3>
