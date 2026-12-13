@@ -14,6 +14,9 @@ import Activate from './Activate';
 import ForgotPassword from './ForgotPassword';
 import Correction from './Correction';
 import { getMe, logout } from './api';
+import TeacherTests from './TeacherTests';
+import StudentResults from './StudentResults';
+
 
 function homeFor(user) {
   if (!user) return '/login';
@@ -65,8 +68,8 @@ function App() {
           element={user ? <Navigate to={homeFor(user)} replace /> : <Login onLoggedIn={setUser} />}
         />
         <Route path="/admin" element={guard('ROLE_ADMIN', 'Admin dashboard', admin)} />
-        <Route path="/teacher" element={guard('ROLE_TEACHER', 'Teacher dashboard', <TeacherAttendance />)} />
-        <Route path="/student" element={guard('ROLE_STUDENT', 'Student dashboard', <StudentAttendance />)} />
+       <Route path="/teacher" element={guard('ROLE_TEACHER', 'Teacher dashboard', <><TeacherAttendance /><TeacherTests /></>)} />
+        <Route path="/student" element={guard('ROLE_STUDENT', 'Student dashboard', <><StudentAttendance /><StudentResults /></>)} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </BrowserRouter>
