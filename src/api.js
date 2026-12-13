@@ -32,6 +32,7 @@ export async function login(email, password) {
     body: JSON.stringify({ email, password }),
   });
   if (res.status === 401) throw new Error('Invalid email or password');
+    if (res.status === 429) throw new Error('Too many attempts. Please wait a few minutes and try again.');
   if (!res.ok) throw new Error('Could not sign in. Please try again.');
   return res.json();
 }
