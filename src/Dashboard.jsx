@@ -1,3 +1,4 @@
+import Announcements from './Announcements';
 function Dashboard({ title, user, onLogout, children }) {
   return (
     <div>
@@ -7,6 +8,7 @@ function Dashboard({ title, user, onLogout, children }) {
         <button onClick={onLogout} style={{ padding: '6px 12px' }}>Sign out</button>
       </p>
       {children}
+      <Announcements user={user} />
     </div>
   );
 }
