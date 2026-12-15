@@ -1,18 +1,20 @@
 import { useEffect, useState } from 'react';
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer } from 'recharts';
 import { apiGet } from './api';
+import { useTranslation } from 'react-i18next';
 
 function StudentResults() {
+  const { t } = useTranslation();
   const [results, setResults] = useState([]);
-  const [message, setMessage] = useState('Loading results...');
+  const [message, setMessage] = useState('loadingResults');
 
   useEffect(() => {
     apiGet('/api/student/me/results')
       .then((list) => {
         setResults(list);
-        setMessage(list.length === 0 ? 'No published results yet.' : '');
+        setMessage(list.length === 0 ? 'noPublishedResults' : '');
       })
-      .catch(() => setMessage('Could not load results. Refresh to try again.'));
+      .catch(() => setMessage('resultsLoadFailure'));
   }, []);
 
   const chart = results.map((r) => ({
@@ -21,9 +23,9 @@ function StudentResults() {
   }));
 
   return (
-    <div style={{ maxWidth: 640, margin: '32px auto', textAlign: 'left' }}>
-      <h3>Technical test results</h3>
-      {message && <p>{message}</p>}
+    <div style={{ maxWidth: '40rem', margin: '2rem auto', textAlign: 'left' }}>
+      <h3>{t('technicalTestResults')}</h3>
+      {message && <p>{t(message)}</p>}
       {results.length > 0 && (
         <>
           <ResponsiveContainer width="100%" height={200}>
@@ -31,14 +33,14 @@ function StudentResults() {
               <XAxis dataKey="name" />
               <YAxis domain={[0, 100]} unit="%" />
               <Tooltip />
-              <Bar dataKey="percentage" name="Score %" fill="#1f3a5f" maxBarSize={48} />
+              <Bar dataKey="percentage" name={t('scorePercent')} fill="#1f3a5f" maxBarSize={48} />
             </BarChart>
           </ResponsiveContainer>
           <ul>
             {results.map((r) => (
               <li key={r.id}>
                 {r.name} ({r.subject}, {r.test_date}): {r.marks} out of {r.max_marks},
-                pass mark {r.passing_marks}. <strong>{r.passed ? 'Pass' : 'Fail'}</strong>
+                {t('passingMark')} {r.passing_marks}. <strong>{r.passed ? t('pass') : t('fail')}</strong>
               </li>
             ))}
           </ul>

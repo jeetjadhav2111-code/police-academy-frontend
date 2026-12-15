@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { apiGet } from './api';
+import { useTranslation } from 'react-i18next';
 
 function fmt(d) {
   const month = String(d.getMonth() + 1).padStart(2, '0');
@@ -23,6 +24,7 @@ function rangeFor(period, dateStr) {
 }
 
 function AdminReports() {
+  const { t } = useTranslation();
   const [batches, setBatches] = useState([]);
   const [batchId, setBatchId] = useState('');
   const [period, setPeriod] = useState('day');
@@ -33,7 +35,7 @@ function AdminReports() {
   useEffect(() => {
     apiGet('/api/admin/batches')
       .then(setBatches)
-      .catch(() => setMessage('Could not load batches.'));
+      .catch(() => setMessage(t('couldNotLoadBatches')));
   }, []);
 
   const [from, to] = rangeFor(period, date);
@@ -44,49 +46,49 @@ function AdminReports() {
     apiGet(`/api/admin/reports/attendance?batchId=${batchId}&from=${from}&to=${to}`)
       .then((data) => {
         setRows(data);
-        setMessage(data.length === 0 ? 'No attendance was marked in this period.' : '');
+        setMessage(data.length === 0 ? t('noAttendanceInPeriod') : '');
       })
-      .catch(() => setMessage('Could not load the report.'));
+      .catch(() => setMessage(t('couldNotLoadReport')));
   }, [batchId, from, to]);
 
   return (
-    <div style={{ maxWidth: 720, margin: '32px auto', textAlign: 'left' }}>
-      <h3>Attendance report</h3>
+    <div style={{ maxWidth: '45rem', margin: '2rem auto', textAlign: 'left' }}>
+      <h3>{t('attendanceReport')}</h3>
 
       <select value={batchId} onChange={(e) => setBatchId(e.target.value)}>
-        <option value="">Select batch</option>
+        <option value="">{t('selectBatch')}</option>
         {batches.map((b) => (
           <option key={b.id} value={b.id}>{b.name} ({b.category})</option>
         ))}
       </select>{' '}
 
       <select value={period} onChange={(e) => setPeriod(e.target.value)}>
-        <option value="day">Daily</option>
-        <option value="week">Weekly (Monday to Sunday)</option>
-        <option value="month">Monthly</option>
+        <option value="day">{t('daily')}</option>
+        <option value="week">{t('weeklyMondaySunday')}</option>
+        <option value="month">{t('monthly')}</option>
       </select>{' '}
 
       <input type="date" value={date} onChange={(e) => setDate(e.target.value)} />
 
-      {batchId && <p>Showing {from} to {to}</p>}
+      {batchId && <p>{t('showingRange', { from, to })}</p>}
       {message && <p><strong>{message}</strong></p>}
 
       {rows.length > 0 && (
         <table style={{ width: '100%', borderCollapse: 'collapse' }}>
           <thead>
             <tr>
-              <th style={{ textAlign: 'left' }}>Student</th>
-              <th>Present</th>
-              <th>Late</th>
-              <th>Absent</th>
-              <th>Leave</th>
-              <th>Attendance %</th>
+              <th style={{ textAlign: 'left' }}>{t('student')}</th>
+              <th>{t('present')}</th>
+              <th>{t('late')}</th>
+              <th>{t('absent')}</th>
+              <th>{t('leave')}</th>
+              <th>{t('attendancePercent')}</th>
             </tr>
           </thead>
           <tbody>
             {rows.map((r) => (
               <tr key={r.student_id}>
-                <td style={{ padding: 6 }}>{r.full_name}</td>
+                <td style={{ padding: '.375rem' }}>{r.full_name}</td>
                 <td style={{ textAlign: 'center' }}>{r.present}</td>
                 <td style={{ textAlign: 'center' }}>{r.late}</td>
                 <td style={{ textAlign: 'center' }}>{r.absent}</td>
@@ -99,7 +101,7 @@ function AdminReports() {
       )}
 
       <p style={{ fontSize: 13 }}>
-        Late counts as present. Leave is not counted in the percentage.
+        {t('attendanceReportNote')}
       </p>
     </div>
   );

@@ -1,13 +1,15 @@
 import Announcements from './Announcements';
 import BatchChat from './BatchChat';
 import GroundDemo from './GroundDemo';
-function Dashboard({ title, user, onLogout, children }) {
+import { useTranslation } from 'react-i18next';
+function Dashboard({ titleKey, user, onLogout, children }) {
+  const { t } = useTranslation();
   return (
     <div>
-      <h2>{title}</h2>
+      <h2>{t(titleKey)}</h2>
       <p>
-        Signed in as {user.email}{' '}
-        <button onClick={onLogout} style={{ padding: '6px 12px' }}>Sign out</button>
+        {t('signedInAs')} {user.email}{' '}
+        <button onClick={onLogout} style={{ padding: '6px 12px' }}>{t('signOut')}</button>
       </p>
       {children}
       <GroundDemo user={user} />

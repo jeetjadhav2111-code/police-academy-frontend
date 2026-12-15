@@ -1,7 +1,10 @@
 import { useState } from 'react';
 import { login } from './api';
+import './Login.css';
+import { useTranslation } from 'react-i18next';
 
 function Login({ onLoggedIn }) {
+  const { t } = useTranslation();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
@@ -21,22 +24,23 @@ function Login({ onLoggedIn }) {
     }
   }
 
-  const field = { display: 'block', width: '100%', padding: 8, marginBottom: 12 };
-
   return (
-    <form onSubmit={handleSubmit} style={{ maxWidth: 360, margin: '0 auto', textAlign: 'left' }}>
-      <h2>Sign in</h2>
-      <label>Email
-        <input style={field} type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
-      </label>
-      <label>Password
-        <input style={field} type="password" value={password} onChange={(e) => setPassword(e.target.value)} required />
-      </label>
-      <button type="submit" disabled={busy} style={{ padding: '10px 20px' }}>
-        {busy ? 'Signing in...' : 'Sign in'}
-      </button>
-     <p><a href="/forgot-password">Forgot password?</a></p>
-    </form>
+    <div className="login-page">
+      <form className="login-card" onSubmit={handleSubmit}>
+        <h2>{t('navLogin')}</h2>
+        <label>{t('email')}
+          <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
+        </label>
+        <label>{t('password')}
+          <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} required />
+        </label>
+        {error && <p className="login-error" role="alert">{error}</p>}
+        <button type="submit" disabled={busy}>
+          {busy ? t('signingIn') : t('navLogin')}
+        </button>
+        <p><a href="/forgot-password">{t('forgotPassword')}</a></p>
+      </form>
+    </div>
   );
 }
 

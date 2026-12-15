@@ -1,0 +1,62 @@
+@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Source+Sans+3:wght@400;600&display=swap');
+
+/* Remove the narrow, centred box from the Vite starter CSS on dashboard pages */
+body:has(.portal) { margin: 0; display: block; background: #f7f7f4; }
+#root:has(.portal) { width: 100%; max-width: none; margin: 0; padding: 0; border: 0; text-align: left; }
+
+.portal {
+  min-height: 100vh;
+  padding: 0 20px 48px;
+  border-top: 10px solid #b59b6a;
+  box-sizing: border-box;
+  background: #f7f7f4;
+  color: #1c2430;
+  font: 16px/1.5 'Source Sans 3', system-ui, sans-serif;
+  color-scheme: light;
+}
+.portal * { box-sizing: border-box; }
+.portal > * { max-width: 62.5rem; margin-left: auto; margin-right: auto; }
+
+.portal h1, .portal h2, .portal h3, .portal h4 {
+  font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+  color: #14284b;
+  line-height: 1.2;
+  letter-spacing: 0;
+  margin: 24px 0 12px;
+}
+.portal h1 { font-size: 2.4rem; }
+.portal h2 { font-size: 1.9rem; }
+.portal h3 { font-size: 1.6rem; padding-bottom: 6px; border-bottom: 3px solid #b59b6a; }
+.portal h4 { font-size: 1.3rem; }
+
+.portal input:not([type='checkbox']):not([type='radio']), .portal select, .portal textarea {
+  max-width: 100%;
+  margin: 4px 0;
+  padding: 8px 10px;
+  border: 1px solid #b9bec7;
+  border-radius: 4px;
+  background: #fff;
+  color: #1c2430;
+  font: inherit;
+}
+
+.portal button {
+  margin: 4px 2px;
+  padding: 7px 16px;
+  border: 2px solid #14284b;
+  border-radius: 4px;
+  background: #fff;
+  color: #14284b;
+  font: 600 0.95rem 'Source Sans 3', sans-serif;
+  cursor: pointer;
+}
+.portal button[type='submit'] { background: #14284b; color: #fff; }
+.portal button:hover:not(:disabled) { background: #e6c56a; color: #14284b; }
+.portal button:disabled { opacity: 0.5; cursor: default; }
+.portal :focus-visible { outline: 3px solid #b59b6a; outline-offset: 2px; }
+
+/* Wide tables scroll sideways on phones */
+.portal table { display: block; overflow-x: auto; border-collapse: collapse; margin-top: 8px; margin-bottom: 16px; }
+.portal th, .portal td { padding: 8px 12px; border: 1px solid #d5d8de; text-align: left; background: #fff; }
+.portal th { background: #14284b; color: #fff; }
+.portal img { max-width: 100%; }

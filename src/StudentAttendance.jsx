@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer } from 'recharts';
 import { apiGet } from './api';
+import { useTranslation } from 'react-i18next';
 
-const NAMES = { GROUND: 'Ground', TECHNICAL: 'Technical' };
+const NAMES = { GROUND: 'groundCourse', TECHNICAL: 'technicalCourse' };
 
 function periodOf(date, view) {
   if (view === 'month') return date.slice(0, 7);
@@ -25,6 +26,7 @@ function chartData(records, view) {
 }
 
 function StudentAttendance() {
+  const { t } = useTranslation();
   const [data, setData] = useState(null);
   const [error, setError] = useState('');
   const [view, setView] = useState('week');
@@ -32,42 +34,42 @@ function StudentAttendance() {
   useEffect(() => {
     apiGet('/api/student/me/attendance')
       .then(setData)
-      .catch(() => setError('Could not load your attendance. Refresh the page to try again.'));
+      .catch(() => setError(t('attendanceLoadFailure')));
   }, []);
 
   if (error) return <p style={{ color: 'crimson' }}>{error}</p>;
-  if (!data) return <p>Loading attendance...</p>;
-  if (data.records.length === 0) return <p>No attendance has been marked yet.</p>;
+  if (!data) return <p>{t('loadingAttendance')}</p>;
+  if (data.records.length === 0) return <p>{t('noAttendanceYet')}</p>;
 
   return (
-    <div style={{ maxWidth: 640, margin: '0 auto', textAlign: 'left' }}>
+    <div style={{ maxWidth: '40rem', margin: '0 auto', textAlign: 'left' }}>
       <label>
-        Show graph by{' '}
+        {t('showGraphBy')}{' '}
         <select value={view} onChange={(e) => setView(e.target.value)}>
-          <option value="week">Week (starting Monday)</option>
-          <option value="month">Month</option>
+          <option value="week">{t('weekStartingMonday')}</option>
+          <option value="month">{t('month')}</option>
         </select>
       </label>
 
       {data.summary.map((s) => (
         <section key={s.category}>
-          <h3>{NAMES[s.category]}: {s.percentage === null ? 'no percentage yet' : `${s.percentage}%`}</h3>
-          <p>Attended {s.attended}, absent {s.absent}, leave {s.leaves}</p>
+          <h3>{t(NAMES[s.category])}: {s.percentage === null ? t('noPercentageYet') : `${s.percentage}%`}</h3>
+          <p>{t('attendedCount', { count: s.attended })}, {t('absentCount', { count: s.absent })}, {t('leaveCount', { count: s.leaves })}</p>
           <ResponsiveContainer width="100%" height={200}>
             <BarChart data={chartData(data.records.filter((r) => r.category === s.category), view)}>
               <XAxis dataKey="period" />
               <YAxis domain={[0, 100]} unit="%" />
               <Tooltip />
-              <Bar dataKey="percentage" name="Attendance %" maxBarSize={48} fill="#1f3a5f" />
+              <Bar dataKey="percentage" name={t('attendancePercent')} maxBarSize={48} fill="#1f3a5f" />
             </BarChart>
           </ResponsiveContainer>
         </section>
       ))}
 
-      <h3>History</h3>
+      <h3>{t('history')}</h3>
       <table style={{ width: '100%' }}>
         <thead>
-          <tr><th>Date</th><th>Session</th><th>Batch</th><th>Status</th></tr>
+          <tr><th>{t('date')}</th><th>{t('session')}</th><th>{t('batch')}</th><th>{t('status')}</th></tr>
         </thead>
         <tbody>
           {data.records.map((r) => (

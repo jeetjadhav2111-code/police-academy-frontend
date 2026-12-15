@@ -51,3 +51,18 @@ export async function logout() {
     headers: { ...baseHeaders, ...csrfHeaders() },
   });
 }
+
+export function apiUpload(url, formData) {
+  return fetch(url, {
+    method: 'POST',
+    headers: { 'X-Requested-With': 'XMLHttpRequest', ...csrfHeaders() },
+    body: formData,
+  }).then((res) => {
+    if (!res.ok) {
+      const error = new Error('Request failed');
+      error.status = res.status;
+      throw error;
+    }
+    return res.json();
+  });
+}

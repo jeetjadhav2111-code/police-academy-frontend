@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react';
 import { apiGet, apiPost } from './api';
+import { useTranslation } from 'react-i18next';
 
 function BatchChat() {
+  const { t } = useTranslation();
   const [batches, setBatches] = useState([]);
   const [batchId, setBatchId] = useState('');
   const [messages, setMessages] = useState([]);
@@ -9,13 +11,13 @@ function BatchChat() {
   const [error, setError] = useState('');
 
   useEffect(() => {
-    apiGet('/api/chat/batches').then(setBatches).catch(() => setError('Could not load your groups.'));
+    apiGet('/api/chat/batches').then(setBatches).catch(() => setError(t('couldNotLoadGroups')));
   }, []);
 
   function load(id) {
     return apiGet(`/api/chat/batches/${id}/messages`)
       .then((list) => { setMessages(list); setError(''); })
-      .catch(() => setError('Could not load messages.'));
+      .catch(() => setError(t('couldNotLoadMessages')));
   }
 
   useEffect(() => {
@@ -34,22 +36,22 @@ function BatchChat() {
       setText('');
       load(batchId);
     } catch {
-      setError('Message not sent. Please try again.');
+      setError(t('messageSendFailure'));
     }
   }
 
   return (
-    <div style={{ maxWidth: 640, margin: '32px auto', textAlign: 'left' }}>
-      <h3>Batch chat</h3>
+    <div style={{ maxWidth: '40rem', margin: '2rem auto', textAlign: 'left' }}>
+      <h3>{t('batchChat')}</h3>
       <select value={batchId} onChange={(e) => setBatchId(e.target.value)}>
-        <option value="">Select batch group</option>
+        <option value="">{t('selectBatchGroup')}</option>
         {batches.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
       </select>
       {error && <p style={{ color: 'crimson' }}>{error}</p>}
       {batchId && (
         <>
-          <div style={{ maxHeight: 280, overflowY: 'auto', border: '1px solid #ccc', padding: 12, margin: '12px 0' }}>
-            {messages.length === 0 && <p>No messages yet.</p>}
+          <div style={{ maxHeight: '17.5rem', overflowY: 'auto', border: '1px solid #ccc', padding: '.75rem', margin: '.75rem 0' }}>
+            {messages.length === 0 && <p>{t('noMessagesYet')}</p>}
             {messages.map((m) => (
               <p key={m.id} style={{ margin: '0 0 8px' }}>
                 <strong>{m.sender}</strong> <small>{m.time}</small><br />{m.message}
@@ -57,9 +59,9 @@ function BatchChat() {
             ))}
           </div>
           <form onSubmit={send}>
-            <input value={text} maxLength={1000} placeholder="Type a message"
-                   onChange={(e) => setText(e.target.value)} style={{ width: '75%', padding: 8 }} />{' '}
-            <button type="submit">Send</button>
+            <input value={text} maxLength={1000} placeholder={t('typeMessage')} aria-label={t('typeMessage')}
+                   onChange={(e) => setText(e.target.value)} style={{ width: '75%', padding: '.5rem' }} />{' '}
+            <button type="submit">{t('send')}</button>
           </form>
         </>
       )}
