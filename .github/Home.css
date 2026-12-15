@@ -1,0 +1,65 @@
+@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Source+Sans+3:wght@400;600&display=swap');
+
+/* Remove the narrow, centred box from the Vite starter CSS, on this page only */
+body:has(.home) { margin: 0; display: block; }
+#root:has(.home) { width: 100%; max-width: none; margin: 0; padding: 0; border: 0; text-align: left; }
+
+.home {
+  --navy: #14284b;
+  --khaki: #b59b6a;
+  --brass: #e6c56a;
+  --paper: #f7f7f4;
+  --ink: #1c2430;
+  background: var(--paper);
+  color: var(--ink);
+  font: 17px/1.6 'Source Sans 3', system-ui, sans-serif;
+  min-height: 100vh;
+}
+.home * { box-sizing: border-box; }
+.home h1, .home h2, .home h3 {
+  font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+  color: var(--navy);
+  line-height: 1.15;
+  letter-spacing: 0;
+  margin: 0 0 12px;
+}
+.home h2 { font-size: 2rem; }
+.home h3 { font-size: 1.4rem; }
+.home p { margin: 0 0 12px; }
+
+.wrap { max-width: 960px; margin: 0 auto; padding: 0 20px; }
+
+/* Header with a khaki uniform stripe */
+.hero { background: var(--navy); color: #fff; padding: 56px 0 44px; border-bottom: 10px solid var(--khaki); }
+.home .hero h1 { color: #fff; font-size: clamp(2.6rem, 8vw, 4.5rem); }
+.home .hero p { color: var(--brass); font-size: 1.25rem; margin-bottom: 24px; }
+.actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.home .btn {
+  display: inline-block; padding: 10px 22px; border: 2px solid var(--brass); border-radius: 4px;
+  background: var(--brass); color: var(--navy); font: 600 1rem 'Source Sans 3', sans-serif;
+  text-decoration: none; cursor: pointer;
+}
+.home .btn-outline { background: transparent; color: #fff; }
+.home form .btn { background: var(--navy); border-color: var(--navy); color: #fff; }
+
+.section { padding-top: 44px; }
+.columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 32px; }
+.topic { border-left: 4px solid var(--khaki); padding-left: 14px; margin-bottom: 16px; white-space: pre-line; }
+.topic strong { display: block; }
+
+.gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; }
+.gallery figure { margin: 0; }
+.gallery img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 4px; display: block; }
+
+.inquiry { max-width: 560px; }
+.home input, .home select, .home textarea {
+  display: block; width: 100%; margin-bottom: 12px; padding: 11px 12px;
+  border: 1px solid #b9bec7; border-radius: 4px; background: #fff; color: var(--ink); font: inherit;
+}
+.home textarea { min-height: 110px; resize: vertical; }
+.home :focus-visible { outline: 3px solid var(--khaki); outline-offset: 2px; }
+.status { font-weight: 600; margin-top: 12px; }
+
+.footer { background: var(--navy); color: #fff; margin-top: 56px; padding: 32px 0; }
+.home .footer h2 { color: var(--brass); }
+.home .footer a { color: #fff; margin-right: 16px; }
