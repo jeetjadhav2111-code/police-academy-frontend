@@ -1,4 +1,4 @@
-.portal { width: 100%; padding: 1.25rem max(1rem, calc((100vw - 72rem) / 2)) 3rem; }
+.portal { width: 100%; padding: 1rem .85rem 2rem; }
 .portal > * { width: 100%; min-width: 0; }
 .portal div[style*="max-width"] { width: 100%; max-width: min(100%, 48rem) !important; }
 .portal input:not([type="checkbox"]):not([type="radio"]), .portal select, .portal textarea { min-height: 2.75rem; max-width: 100%; }
@@ -12,8 +12,11 @@
 .portal form > input, .portal form > select, .portal form > textarea { max-width: 100%; }
 .login-page { min-height: 0; flex: 1; }
 
+@media (min-width: 48.0625rem) {
+  .portal { padding: 1.25rem max(1.5rem, calc((100vw - 72rem) / 2)) 3rem; }
+}
+
 @media (max-width: 48rem) {
-  .portal { padding: 1rem .85rem 2rem; }
   .portal h1 { font-size: clamp(1.7rem, 7vw, 2.4rem); overflow-wrap: anywhere; }
   .portal h2 { font-size: clamp(1.4rem, 6vw, 1.9rem); overflow-wrap: anywhere; }
   .portal h3 { font-size: clamp(1.25rem, 5.4vw, 1.6rem); overflow-wrap: anywhere; }
