@@ -1,8 +1,10 @@
 import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { apiPost } from './api';
+import { useTranslation } from 'react-i18next';
 
 function Activate() {
+  const { t } = useTranslation();
   const [params] = useSearchParams();
   const [password, setPassword] = useState('');
   const [message, setMessage] = useState('');
@@ -14,20 +16,20 @@ function Activate() {
       await apiPost('/api/public/activate', { token: params.get('token'), password });
       setDone(true);
     } catch {
-      setMessage('This link is invalid, used or expired. Ask the academy for a new one.');
+      setMessage(t('invalidActivationLink'));
     }
   }
 
-  if (done) return <p>Your account is active. <Link to="/login">Sign in</Link></p>;
+  if (done) return <main className="public-form-page page-content"><p>{t('accountActive')} <Link to="/login">{t('navLogin')}</Link></p></main>;
 
   return (
-    <form onSubmit={submit}>
-      <h2>Set your password</h2>
-      <input type="password" placeholder="At least 10 characters" minLength={10} maxLength={72}
+    <main className="public-form-page page-content"><form onSubmit={submit}>
+      <h2>{t('setPassword')}</h2>
+      <input type="password" placeholder={t('passwordMinimum')} aria-label={t('password')} minLength={10} maxLength={72}
              value={password} onChange={(e) => setPassword(e.target.value)} required />{' '}
-      <button type="submit">Activate account</button>
+      <button type="submit">{t('activateAccount')}</button>
       {message && <p style={{ color: 'crimson' }}>{message}</p>}
-    </form>
+    </form></main>
   );
 }
 

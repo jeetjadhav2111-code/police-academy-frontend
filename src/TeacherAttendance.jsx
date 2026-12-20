@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
 import { apiGet, apiPost } from './api';
+import { useTranslation } from 'react-i18next';
 
 const STATUSES = [
-  ['PRESENT', 'Present'],
-  ['ABSENT', 'Absent'],
-  ['LATE', 'Late'],
-  ['LEAVE', 'Leave'],
+  ['PRESENT', 'present'],
+  ['ABSENT', 'absent'],
+  ['LATE', 'late'],
+  ['LEAVE', 'leave'],
 ];
 
 function todayLocal() {
@@ -16,6 +17,7 @@ function todayLocal() {
 }
 
 function TeacherAttendance() {
+  const { t } = useTranslation();
   const [batches, setBatches] = useState([]);
   const [batchId, setBatchId] = useState('');
   const [date, setDate] = useState(todayLocal());
@@ -34,7 +36,7 @@ function TeacherAttendance() {
   useEffect(() => {
     apiGet('/api/teacher/batches')
       .then(setBatches)
-      .catch(() => show('Could not load your batches.', true));
+      .catch(() => show(t('couldNotLoadBatches'), true));
   }, []);
 
   useEffect(() => {
@@ -49,7 +51,7 @@ function TeacherAttendance() {
         setMarks(start);
         setMessage('');
       })
-      .catch(() => show('Could not load students for this batch.', true));
+      .catch(() => show(t('couldNotLoadStudents'), true));
   }, [batchId, date]);
 
   async function submit() {
@@ -62,25 +64,25 @@ function TeacherAttendance() {
         sessionName,
         records: students.map((s) => ({ studentId: s.id, status: marks[s.id] })),
       });
-      show('Attendance submitted.', false);
+      show(t('attendanceSubmitted'), false);
     } catch (err) {
-      if (err.status === 409) show('Attendance was already submitted for this batch, date and session.', true);
-      else if (err.status === 403) show('You are not assigned to this batch.', true);
-      else if (err.status === 400) show('Please check the date and that every student is marked.', true);
-      else show('Could not submit. Please try again.', true);
+      if (err.status === 409) show(t('attendanceAlreadySubmitted'), true);
+      else if (err.status === 403) show(t('notAssignedToBatch'), true);
+      else if (err.status === 400) show(t('attendanceCheckMarks'), true);
+      else show(t('couldNotSubmit'), true);
     } finally {
       setBusy(false);
     }
   }
 
-  const field = { padding: 8, marginRight: 12, marginBottom: 12 };
+  const field = { padding: '.5rem', marginRight: '.75rem', marginBottom: '.75rem' };
 
   return (
-    <div style={{ maxWidth: 640, margin: '0 auto', textAlign: 'left' }}>
-      <h3>Mark attendance</h3>
+    <div style={{ maxWidth: '40rem', margin: '0 auto', textAlign: 'left' }}>
+      <h3>{t('markAttendance')}</h3>
 
       <select style={field} value={batchId} onChange={(e) => setBatchId(e.target.value)}>
-        <option value="">Select batch</option>
+        <option value="">{t('selectBatch')}</option>
         {batches.map((b) => (
           <option key={b.id} value={b.id}>{b.name} ({b.category})</option>
         ))}
@@ -89,30 +91,30 @@ function TeacherAttendance() {
       <input style={field} type="date" value={date} max={todayLocal()} onChange={(e) => setDate(e.target.value)} />
 
       <select style={field} value={sessionName} onChange={(e) => setSessionName(e.target.value)}>
-        <option value="MORNING">Morning</option>
-        <option value="AFTERNOON">Afternoon</option>
-        <option value="EVENING">Evening</option>
+        <option value="MORNING">{t('morning')}</option>
+        <option value="AFTERNOON">{t('afternoon')}</option>
+        <option value="EVENING">{t('evening')}</option>
       </select>
 
-      {batchId && students.length === 0 && <p>No students are enrolled in this batch on this date.</p>}
+      {batchId && students.length === 0 && <p>{t('noStudentsForBatchDate')}</p>}
 
       {students.length > 0 && (
         <>
           <table style={{ width: '100%', borderCollapse: 'collapse' }}>
             <thead>
               <tr>
-                <th style={{ textAlign: 'left' }}>Student</th>
-                <th style={{ textAlign: 'left' }}>Status</th>
+                <th style={{ textAlign: 'left' }}>{t('student')}</th>
+                <th style={{ textAlign: 'left' }}>{t('status')}</th>
               </tr>
             </thead>
             <tbody>
               {students.map((s) => (
                 <tr key={s.id}>
-                  <td style={{ padding: 6 }}>{s.full_name}</td>
-                  <td style={{ padding: 6 }}>
+                  <td style={{ padding: '.375rem' }}>{s.full_name}</td>
+                  <td style={{ padding: '.375rem' }}>
                     <select value={marks[s.id]} onChange={(e) => setMarks({ ...marks, [s.id]: e.target.value })}>
                       {STATUSES.map(([value, label]) => (
-                        <option key={value} value={value}>{label}</option>
+                        <option key={value} value={value}>{t(label)}</option>
                       ))}
                     </select>
                   </td>
@@ -120,8 +122,8 @@ function TeacherAttendance() {
               ))}
             </tbody>
           </table>
-          <button onClick={submit} disabled={busy} style={{ padding: '10px 20px', marginTop: 12 }}>
-            {busy ? 'Submitting...' : 'Submit attendance'}
+          <button onClick={submit} disabled={busy} style={{ padding: '.625rem 1.25rem', marginTop: '.75rem' }}>
+            {busy ? t('submitting') : t('submitAttendance')}
           </button>
         </>
       )}

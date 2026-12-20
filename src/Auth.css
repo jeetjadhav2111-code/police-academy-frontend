@@ -1,0 +1,26 @@
+/* Used together with Dashboard.css: className="portal auth" */
+.portal.auth { padding: 40px 16px; }
+
+.portal.auth > * {
+  max-width: 27.5rem;
+  margin: 0 auto;
+  padding: 28px;
+  background: #fff;
+  border: 1px solid #d5d8de;
+  border-top: 6px solid #14284b;
+  border-radius: 6px;
+}
+
+.portal.auth h1, .portal.auth h2, .portal.auth h3 { margin-top: 0; }
+.portal.auth label { display: block; margin-bottom: 8px; }
+
+.portal.auth input:not([type='checkbox']):not([type='radio']),
+.portal.auth select,
+.portal.auth textarea {
+  display: block;
+  width: 100%;
+  margin: 4px 0 12px;
+}
+
+.portal.auth button { width: 100%; margin: 8px 0; background: #14284b; color: #fff; }
+.portal.auth a { color: #14284b; }

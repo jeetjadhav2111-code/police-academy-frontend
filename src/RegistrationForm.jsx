@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import logo from './assets/logo.png';
 
 const emptyForm = {
   fullName: '',
@@ -18,6 +20,7 @@ const emptyForm = {
 };
 
 function RegistrationForm() {
+  const { t } = useTranslation();
   const [form, setForm] = useState(emptyForm);
   const [photo, setPhoto] = useState(null);
   const [receipt, setReceipt] = useState(null);
@@ -45,107 +48,110 @@ function RegistrationForm() {
       });
       if (response.status === 201) {
         setIsError(false);
-        setMessage('Registration submitted. The academy will verify your details.');
+        setMessage(t('registrationSubmitted'));
         setForm(emptyForm);
         setPhoto(null);
         setReceipt(null);
       } else if (response.status === 409) {
         setIsError(true);
-        setMessage('You have already submitted this registration.');
+        setMessage(t('registrationDuplicate'));
       } else if (response.status === 413) {
         setIsError(true);
-        setMessage('A file is too large. Each file must be 3 MB or less.');
+        setMessage(t('fileTooLarge'));
       } else if (response.status === 400) {
         setIsError(true);
-        setMessage('Please check your details and files. Mobile numbers must be 10 digits.');
+        setMessage(t('registrationCheckDetails'));
       } else {
         throw new Error('Server error');
       }
     } catch {
       setIsError(true);
-      setMessage('Could not submit. Please try again.');
+      setMessage(t('registrationFailure'));
     } finally {
       setSubmitting(false);
     }
   }
 
-  const field = { display: 'block', width: '100%', padding: 8, marginBottom: 12 };
+  const field = { display: 'block', width: '100%', padding: '.5rem', marginBottom: '.75rem' };
 
   return (
-    <form onSubmit={handleSubmit} style={{ maxWidth: 520, margin: '0 auto', textAlign: 'left' }}>
-      <h2>Already a Student? Register Here</h2>
+    <main className="public-form-page page-content">
+    <form onSubmit={handleSubmit}>
+      <img className='auth-logo' src={logo} alt={t('academyLogoAlt')} />
+      <h2>{t('registerTitle')}</h2>
 
-      <label>Full name *
+      <label>{t('fullName')} *
         <input style={field} name="fullName" value={form.fullName} onChange={handleChange} required />
       </label>
-      <label>Date of birth *
+      <label>{t('dateOfBirth')} *
         <input style={field} type="date" name="dateOfBirth" value={form.dateOfBirth} onChange={handleChange} required />
       </label>
-      <label>Mobile number * (10 digits)
+      <label>{t('mobileNumber')} * ({t('tenDigits')})
         <input style={field} name="mobile" value={form.mobile} onChange={handleChange} pattern="\d{10}" required />
       </label>
-      <label>Email *
+      <label>{t('email')} *
         <input style={field} type="email" name="email" value={form.email} onChange={handleChange} required />
       </label>
-      <label>Address *
+      <label>{t('address')} *
         <textarea style={field} name="address" value={form.address} onChange={handleChange} required />
       </label>
 
-      <h3>Previous admission details</h3>
-      <label>Existing student ID (if you remember it)
+      <h3>{t('previousAdmissionDetails')}</h3>
+      <label>{t('existingStudentId')}
         <input style={field} name="previousStudentCode" value={form.previousStudentCode} onChange={handleChange} />
       </label>
-      <label>Original admission date *
+      <label>{t('originalAdmissionDate')} *
         <input style={field} type="date" name="originalAdmissionDate" value={form.originalAdmissionDate} onChange={handleChange} required />
       </label>
-      <label>Admission category *
+      <label>{t('admissionCategory')} *
         <select style={field} name="admissionCategory" value={form.admissionCategory} onChange={handleChange}>
-          <option value="GROUND">Ground</option>
-          <option value="TECHNICAL">Technical</option>
-          <option value="BOTH">Both</option>
+          <option value="GROUND">{t('groundCourse')}</option>
+          <option value="TECHNICAL">{t('technicalCourse')}</option>
+          <option value="BOTH">{t('bothCourses')}</option>
         </select>
       </label>
-      <label>Previous course
+      <label>{t('previousCourse')}
         <input style={field} name="previousCourse" value={form.previousCourse} onChange={handleChange} />
       </label>
-      <label>Previous batch
+      <label>{t('previousBatch')}
         <input style={field} name="previousBatch" value={form.previousBatch} onChange={handleChange} />
       </label>
-      <label>Enrollment status
+      <label>{t('enrollmentStatus')}
         <input style={field} name="enrollmentStatus" value={form.enrollmentStatus} onChange={handleChange} />
       </label>
 
-      <h3>Documents (optional)</h3>
-      <label>Photo (JPG or PNG, up to 3 MB)
+      <h3>{t('documentsOptional')}</h3>
+      <label>{t('photoFileLabel')}
         <input style={field} type="file" accept="image/jpeg,image/png"
                onChange={(e) => setPhoto(e.target.files[0] || null)} />
       </label>
-      <label>Fee receipt (JPG, PNG or PDF, up to 3 MB)
+      <label>{t('feeReceiptFileLabel')}
         <input style={field} type="file" accept="image/jpeg,image/png,application/pdf"
                onChange={(e) => setReceipt(e.target.files[0] || null)} />
       </label>
 
-      <h3>Additional information</h3>
-      <label>Parent / guardian name
+      <h3>{t('additionalInformation')}</h3>
+      <label>{t('guardianName')}
         <input style={field} name="guardianName" value={form.guardianName} onChange={handleChange} />
       </label>
-      <label>Emergency contact * (10 digits)
+      <label>{t('emergencyContact')} * ({t('tenDigits')})
         <input style={field} name="emergencyContact" value={form.emergencyContact} onChange={handleChange} pattern="\d{10}" required />
       </label>
 
       <label style={{ display: 'block', marginBottom: 12 }}>
         <input type="checkbox" name="declarationAccepted" checked={form.declarationAccepted} onChange={handleChange} required />
-        {' '}I declare that the details above are true.
+        {' '}{t('declaration')}
       </label>
 
-      <button type="submit" disabled={submitting} style={{ padding: '10px 20px' }}>
-        {submitting ? 'Submitting...' : 'Submit registration'}
+      <button type="submit" disabled={submitting}>
+        {submitting ? t('submitting') : t('submitRegistration')}
       </button>
 
       {message && (
         <p style={{ color: isError ? 'crimson' : 'green' }}>{message}</p>
       )}
     </form>
+    </main>
   );
 }
 
