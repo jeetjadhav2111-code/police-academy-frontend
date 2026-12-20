@@ -1,32 +1,63 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { gallery } from './data/gallery';
+import { apiGet } from './api';
 import { academy } from './config/academy';
+
+function photoImage(photo) {
+  return photo.imageUrl || photo.image_url || '';
+}
+
+function photoCaption(photo, language) {
+  const english = photo.captionEn || photo.caption_en || '';
+  const marathi = photo.captionMr || photo.caption_mr || '';
+  return language === 'mr' ? (marathi || english) : (english || marathi);
+}
 
 function Gallery() {
   const { t, i18n } = useTranslation();
-  const [active, setActive] = useState(-1);
-  const touchStart = useRef(null);
   const language = i18n.language === 'mr' ? 'mr' : 'en';
-  const close = () => setActive(-1);
-  const previous = () => setActive((index) => (index - 1 + gallery.length) % gallery.length);
-  const next = () => setActive((index) => (index + 1) % gallery.length);
+  const [photos, setPhotos] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [activeIndex, setActiveIndex] = useState(null);
+  const touchStart = useRef(null);
 
   useEffect(() => {
-    if (active < 0) return undefined;
+    let mounted = true;
+    apiGet('/api/gallery')
+      .then((result) => {
+        if (mounted) setPhotos(Array.isArray(result) ? result : []);
+      })
+      .catch(() => {
+        if (mounted) setLoadFailed(true);
+      })
+      .finally(() => {
+        if (mounted) setLoading(false);
+      });
+    return () => { mounted = false; };
+  }, []);
+
+  useEffect(() => {
+    if (activeIndex === null) return undefined;
     document.body.classList.add('modal-open');
     const handleKey = (event) => {
-      if (event.key === 'Escape') close();
-      if (event.key === 'ArrowLeft') previous();
-      if (event.key === 'ArrowRight') next();
+      if (event.key === 'Escape') setActiveIndex(null);
+      if (event.key === 'ArrowLeft') {
+        setActiveIndex((index) => (index - 1 + photos.length) % photos.length);
+      }
+      if (event.key === 'ArrowRight') {
+        setActiveIndex((index) => (index + 1) % photos.length);
+      }
     };
     window.addEventListener('keydown', handleKey);
     return () => {
       document.body.classList.remove('modal-open');
       window.removeEventListener('keydown', handleKey);
     };
-  }, [active]);
+  }, [activeIndex, photos.length]);
 
+  const previous = () => setActiveIndex((index) => (index - 1 + photos.length) % photos.length);
+  const next = () => setActiveIndex((index) => (index + 1) % photos.length);
   const onTouchStart = (event) => { touchStart.current = event.changedTouches[0].clientX; };
   const onTouchEnd = (event) => {
     if (touchStart.current === null) return;
@@ -35,24 +66,32 @@ function Gallery() {
     touchStart.current = null;
   };
 
+  const activePhoto = activeIndex === null ? null : photos[activeIndex];
+
   return <main className="gallery-page page-content">
     <div className="section-wrap">
       <p className="gallery-eyebrow">{academy.name[language]}</p>
       <h1>{t('gallery')}</h1>
       <p className="gallery-intro">{t('galleryIntro')}</p>
-      <div className="gallery-grid">
-        {gallery.map((photo, index) => <button className="gallery-card" type="button" key={photo.url} onClick={() => setActive(index)} aria-label={`${t('openPhoto')}: ${photo.caption[language]}`}>
-          <img src={photo.url} alt={photo.caption[language]} loading="lazy" />
-          <span>{photo.caption[language]}</span>
-        </button>)}
-      </div>
+      {loading && <p role="status">{t('loading')}</p>}
+      {loadFailed && <p role="alert">{t('couldNotLoadPhotos')}</p>}
+      {!loading && !loadFailed && photos.length === 0 && <p>{t('noPhotosYet')}</p>}
+      {!loadFailed && <div className="gallery-grid">
+        {photos.map((photo, index) => {
+          const caption = photoCaption(photo, language);
+          return <button className="gallery-card" type="button" key={photo.id ?? photoImage(photo)} onClick={() => setActiveIndex(index)} aria-label={caption ? t('openPhoto') + ': ' + caption : t('openPhoto')}>
+            <img src={photoImage(photo)} alt={caption || t('gallery')} loading="lazy" />
+            {caption && <span>{caption}</span>}
+          </button>;
+        })}
+      </div>}
     </div>
-    {active >= 0 && <div className="lightbox" role="dialog" aria-modal="true" aria-label={t('photoViewer')} onClick={close} onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
-      <button className="lightbox-close" type="button" aria-label={t('close')} onClick={close}>×</button>
+    {activePhoto && <div className="lightbox" role="dialog" aria-modal="true" aria-label={t('photoViewer')} onClick={() => setActiveIndex(null)} onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
+      <button className="lightbox-close" type="button" aria-label={t('close')} onClick={() => setActiveIndex(null)}>×</button>
       <button className="lightbox-arrow previous" type="button" aria-label={t('previousPhoto')} onClick={(event) => { event.stopPropagation(); previous(); }}>‹</button>
       <figure onClick={(event) => event.stopPropagation()}>
-        <img src={gallery[active].url} alt={gallery[active].caption[language]} />
-        <figcaption>{gallery[active].caption[language]} <span>({active + 1}/{gallery.length})</span></figcaption>
+        <img src={photoImage(activePhoto)} alt={photoCaption(activePhoto, language) || t('gallery')} />
+        {photoCaption(activePhoto, language) && <figcaption>{photoCaption(activePhoto, language)} <span>({activeIndex + 1}/{photos.length})</span></figcaption>}
       </figure>
       <button className="lightbox-arrow next" type="button" aria-label={t('nextPhoto')} onClick={(event) => { event.stopPropagation(); next(); }}>›</button>
     </div>}

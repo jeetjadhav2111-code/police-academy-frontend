@@ -10,6 +10,8 @@ export const academy = {
   mapQuery: 'Ghondale Nagar, Bekari Nagar, Hadapsar, Pune',
   phone: '',
   email: '',
+  ownerName: '',
+  ownerPhone: '',
 };
 
 export const academyName = (language = 'en') => academy.name[language] || academy.name.en;

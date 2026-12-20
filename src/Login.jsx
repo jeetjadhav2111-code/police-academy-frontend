@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { login } from './api';
 import './Login.css';
+import logo from './assets/logo.png';
 import { useTranslation } from 'react-i18next';
 
 function Login({ onLoggedIn }) {
@@ -27,6 +28,7 @@ function Login({ onLoggedIn }) {
   return (
     <div className="login-page">
       <form className="login-card" onSubmit={handleSubmit}>
+        <img className="auth-logo" src={logo} alt={t('academyLogoAlt')} />
         <h2>{t('navLogin')}</h2>
         <label>{t('email')}
           <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />

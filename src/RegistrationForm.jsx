@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import logo from './assets/logo.png';
 
 const emptyForm = {
   fullName: '',
@@ -76,6 +77,7 @@ function RegistrationForm() {
   return (
     <main className="public-form-page page-content">
     <form onSubmit={handleSubmit}>
+      <img className='auth-logo' src={logo} alt={t('academyLogoAlt')} />
       <h2>{t('registerTitle')}</h2>
 
       <label>{t('fullName')} *
