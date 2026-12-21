@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { apiGet } from './api';
 import { academy } from './config/academy';
@@ -7,6 +7,7 @@ import { socialLinks } from './config/social';
 import { createContactLinks } from './config/contactLinks';
 import AdmissionInquiryForm from './AdmissionInquiryForm';
 import { SocialLinks } from './components/SiteChrome';
+import aboutGroupImage from './assets/police/gallery-teamwork.svg';
 import './Home.css';
 
 const motivations = ['mottoDiscipline', 'mottoSweat', 'mottoDream', 'mottoCourage'];
@@ -21,6 +22,7 @@ function syllabusItems(data) {
 
 function Home({ user }) {
   const { t, i18n } = useTranslation();
+  const location = useLocation();
   const [syllabus, setSyllabus] = useState([]);
   const [mottoIndex, setMottoIndex] = useState(0);
   const language = i18n.language === 'mr' ? 'mr' : 'en';
@@ -28,6 +30,8 @@ function Home({ user }) {
   const ownerPhone = academy.ownerPhone.trim();
   const ownerContact = ownerPhone ? createContactLinks(ownerPhone) : null;
   const hasSocials = Object.values(socialLinks).some((url) => typeof url === 'string' && url.trim().length > 0);
+  const whyChooseUs = academy.about.whyChooseUs[language];
+  const trainingPrograms = academy.about.trainingPrograms[language];
 
   useEffect(() => {
     apiGet('/api/public/syllabus').then((data) => setSyllabus(syllabusItems(data))).catch(() => {});
@@ -37,6 +41,14 @@ function Home({ user }) {
     const timer = window.setInterval(() => setMottoIndex((index) => (index + 1) % motivations.length), 5000);
     return () => window.clearInterval(timer);
   }, []);
+
+  useEffect(() => {
+    if (location.pathname !== '/about') return undefined;
+    const frame = window.requestAnimationFrame(() => {
+      document.getElementById('about')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [location.pathname]);
 
   return <div className="home">
     <header className="hero">
@@ -54,16 +66,56 @@ function Home({ user }) {
     </header>
 
     <main className="wrap home-main">
-      <div className="section columns">
-        <section>
-          <h2>{t('aboutAcademy')}</h2>
+      <section className="section about-us" id="about" aria-labelledby="about-us-title">
+        <div className="about-us-heading">
+          <p className="about-eyebrow">{t('aboutEyebrow')}</p>
+          <h2 id="about-us-title">{t('aboutUs')}</h2>
           <p>{t('aboutDescription')}</p>
+        </div>
+
+        <div className="about-story">
+          <figure className="about-photo">
+            <img src={aboutGroupImage} alt={t('aboutGroupPhotoAlt')} />
+            <figcaption>{t('aboutPhotoCaption')}</figcaption>
+          </figure>
+          <article className="about-card about-story-card">
+            <p className="about-card-eyebrow">{t('aboutUs')}</p>
+            <h3>{t('academyStory')}</h3>
+            <p>{academy.about.story[language]}</p>
+          </article>
+        </div>
+
+        <div className="about-principles">
+          <article className="about-card">
+            <span className="about-card-mark" aria-hidden="true">01</span>
+            <h3>{t('academyMission')}</h3>
+            <p>{academy.about.mission[language]}</p>
+          </article>
+          <article className="about-card">
+            <span className="about-card-mark" aria-hidden="true">02</span>
+            <h3>{t('academyVision')}</h3>
+            <p>{academy.about.vision[language]}</p>
+          </article>
+          <article className="about-card about-why-card">
+            <span className="about-card-mark" aria-hidden="true">03</span>
+            <h3>{t('whyChooseUs')}</h3>
+            <ul className="about-feature-list">
+              {whyChooseUs.map((reason, index) => <li key={`reason-${index}`}>{reason}</li>)}
+            </ul>
+          </article>
+        </div>
+
+        <section className="about-programs" aria-labelledby="about-programs-title">
+          <div className="about-programs-heading">
+            <p className="about-card-eyebrow">{t('courses')}</p>
+            <h3 id="about-programs-title">{t('trainingPrograms')}</h3>
+            <p>{t('coursesDescription')}</p>
+          </div>
+          <ul className="about-program-list">
+            {trainingPrograms.map((program, index) => <li key={`program-${index}`}>{program}</li>)}
+          </ul>
         </section>
-        <section>
-          <h2>{t('courses')}</h2>
-          <p>{t('coursesDescription')}</p>
-        </section>
-      </div>
+      </section>
 
       {syllabus.length > 0 && <section className="section">
         <h2>{t('syllabus')}</h2>

@@ -48,9 +48,11 @@ export function SiteHeader({ user }) {
     </button>
     <nav id="site-navigation" className={open ? 'site-navigation is-open' : 'site-navigation'} aria-label={t('mainNavigation')}>
       <Link to="/" onClick={closeMenu} aria-current={location.pathname === '/' ? 'page' : undefined}>{t('navHome')}</Link>
+      <Link to="/about" onClick={closeMenu} aria-current={location.pathname === '/about' ? 'page' : undefined}>{t('navAbout')}</Link>
       <Link to="/register" onClick={closeMenu}>{t('navRegister')}</Link>
       <Link to="/gallery" onClick={closeMenu} aria-current={location.pathname === '/gallery' ? 'page' : undefined}>{t('navGallery')}</Link>
       <Link to="/login" onClick={closeMenu}>{t('navLogin')}</Link>
+      {user && <Link to="/announcements" onClick={closeMenu} aria-current={location.pathname === '/announcements' ? 'page' : undefined}>{t('navAnnouncements')}</Link>}
       {user && <Link to="/chat" onClick={closeMenu} aria-current={location.pathname === '/chat' ? 'page' : undefined}>{t('groupChat')}</Link>}
       <label className="language-picker">
         <span className="visually-hidden">{t('language')}</span>

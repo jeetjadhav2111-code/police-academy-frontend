@@ -2,11 +2,26 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { apiDelete, apiGet, apiPut, apiUpload } from './api';
 
-const MAX_FILE_SIZE = 5 * 1024 * 1024;
-const ALLOWED_MIME_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp']);
+const MAX_IMAGE_SIZE = 50 * 1024 * 1024;
+const MAX_VIDEO_SIZE = 120 * 1024 * 1024;
 
 function photoImage(photo) {
   return photo.imageUrl || photo.image_url || '';
+}
+
+function mediaType(file) {
+  const extension = file.name.split('.').pop().toLowerCase();
+  if (['jpg', 'jpeg', 'png', 'webp'].includes(extension)) return 'image';
+  if (['mp4', 'webm'].includes(extension)) return 'video';
+  return '';
+}
+
+function sizeErrorKey(type) {
+  return type === 'video' ? 'galleryVideoFileSizeError' : 'galleryImageFileSizeError';
+}
+
+function isVideoUrl(url) {
+  return /\/video\/upload\//i.test(url) || /\.(mp4|webm)(?:[?#].*)?$/i.test(url);
 }
 
 function AdminGallery() {
@@ -53,15 +68,16 @@ function AdminGallery() {
   function selectFiles(event) {
     clearPreviewUrls();
     const incoming = Array.from(event.target.files || []);
-    let invalidKey = '';
+    const invalidKeys = new Set();
     const validFiles = incoming.filter((file) => {
-      const extensionAllowed = /\.(jpe?g|png|webp)$/i.test(file.name);
-      if (!ALLOWED_MIME_TYPES.has(file.type) && !extensionAllowed) {
-        invalidKey = invalidKey || 'galleryFileTypeError';
+      const type = mediaType(file);
+      if (!type) {
+        invalidKeys.add('galleryFileTypeError');
         return false;
       }
-      if (file.size > MAX_FILE_SIZE) {
-        invalidKey = invalidKey || 'galleryFileSizeError';
+      const maxSize = type === 'video' ? MAX_VIDEO_SIZE : MAX_IMAGE_SIZE;
+      if (file.size > maxSize) {
+        invalidKeys.add(sizeErrorKey(type));
         return false;
       }
       return true;
@@ -73,13 +89,14 @@ function AdminGallery() {
       return {
         key: file.name + '-' + file.lastModified + '-' + index,
         file,
+        mediaType: mediaType(file),
         preview,
         captionEn: '',
         captionMr: '',
       };
     });
     setQueue(nextQueue);
-    setErrorKey(invalidKey);
+    setErrorKey(Array.from(invalidKeys).join('|'));
     setSuccessKey('');
     event.target.value = '';
   }
@@ -93,6 +110,13 @@ function AdminGallery() {
   async function uploadPhotos(event) {
     event.preventDefault();
     if (queue.length === 0) return;
+    const sizeErrors = Array.from(new Set(queue.filter((item) => (
+      item.file.size > (item.mediaType === 'video' ? MAX_VIDEO_SIZE : MAX_IMAGE_SIZE)
+    )).map((item) => sizeErrorKey(item.mediaType))));
+    if (sizeErrors.length > 0) {
+      setErrorKey(sizeErrors.join('|'));
+      return;
+    }
     if (queue.some((item) => !item.captionEn.trim() || !item.captionMr.trim())) {
       setErrorKey('galleryCaptionsRequired');
       return;
@@ -198,15 +222,17 @@ function AdminGallery() {
     <h3>{t('manageGallery')}</h3>
     <p>{t('galleryUploadGuidance')}</p>
     {loadFailed && <p role="alert">{t('couldNotLoadPhotos')}</p>}
-    {errorKey && <p className="gallery-admin-error" role="alert">{t(errorKey)}</p>}
+    {errorKey && <p className="gallery-admin-error" role="alert">{errorKey.split('|').map((key) => t(key)).join(' ')}</p>}
     {successKey && <p className="gallery-admin-success" role="status">{t(successKey)}</p>}
 
     <form className="admin-gallery-upload" onSubmit={uploadPhotos}>
       <label htmlFor="gallery-files">{t('chooseGalleryImages')}</label>
-      <input id="gallery-files" type="file" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" multiple onChange={selectFiles} />
+      <input id="gallery-files" type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm,.jpg,.jpeg,.png,.webp,.mp4,.webm" multiple onChange={selectFiles} />
       {queue.length > 0 && <div className="admin-gallery-queue">
         {queue.map((item, index) => <article className="admin-gallery-queue-card" key={item.key}>
-          <img src={item.preview} alt={t('galleryPreview')} />
+          {item.mediaType === 'video'
+            ? <video src={item.preview} controls playsInline preload="metadata" aria-label={t('videoPreview')} />
+            : <img src={item.preview} alt={t('galleryPreview')} />}
           <p className="admin-gallery-file-name">{item.file.name}</p>
           <label htmlFor={'gallery-caption-en-' + index}>{t('captionEnglish')}</label>
           <input id={'gallery-caption-en-' + index} value={item.captionEn} onChange={(event) => changeCaption(item.key, 'captionEn', event.target.value)} />
@@ -231,8 +257,11 @@ function AdminGallery() {
         const captionMr = photo.captionMr || photo.caption_mr || '';
         const isEditing = editingId === photo.id;
         const busy = busyId === photo.id;
+        const video = isVideoUrl(image);
         return <article className="admin-gallery-card" key={photo.id}>
-          <img className="admin-gallery-thumb" src={image} alt={captionEn || captionMr || t('gallery')} loading="lazy" />
+          {video
+            ? <video className="admin-gallery-thumb" src={image} controls playsInline preload="metadata" aria-label={captionEn || captionMr || t('videoPreview')} />
+            : <img className="admin-gallery-thumb" src={image} alt={captionEn || captionMr || t('gallery')} loading="lazy" />}
           {isEditing ? <div className="admin-gallery-edit-form">
             <label>{t('captionEnglish')}<input value={draft.captionEn} onChange={(event) => setDraft((current) => ({ ...current, captionEn: event.target.value }))} /></label>
             <label>{t('captionMarathi')}<input value={draft.captionMr} onChange={(event) => setDraft((current) => ({ ...current, captionMr: event.target.value }))} /></label>

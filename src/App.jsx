@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import Home from './Home';
 import Gallery from './Gallery';
 import GroupChat from './GroupChat';
+import Announcements from './Announcements';
 import Login from './Login';
 import Dashboard from './Dashboard';
 import RegistrationForm from './RegistrationForm';
@@ -25,10 +26,10 @@ import Correction from './Correction';
 import { getMe, logout } from './api';
 import { academy } from './config/academy';
 import { SiteHeader, SiteFooter } from './components/SiteChrome';
-import './Dashboard.css';
 import './Auth.css';
 import './responsive.css';
 import './theme.css';
+import './Dashboard.css';
 
 function homeFor(user) {
   if (!user) return '/login';
@@ -86,8 +87,10 @@ function App() {
       <InquiryPopup user={user} />
       <Routes>
         <Route path="/" element={<Home user={user} />} />
+        <Route path="/about" element={<Home user={user} />} />
         <Route path="/gallery" element={<Gallery />} />
         <Route path="/chat" element={guard(null, 'groupChat', <GroupChat user={user} />, null, false)} />
+        <Route path="/announcements" element={guard(null, 'announcements', <Announcements user={user} />, null, false)} />
         <Route path="/register" element={<RegistrationForm />} />
         <Route path="/activate" element={<Activate />} />
         <Route path="/forgot-password" element={<ForgotPassword />} />

@@ -181,7 +181,7 @@ button:disabled { cursor: not-allowed; opacity: .62; }
 .admin-gallery-upload > label, .admin-gallery-card label { color: var(--police-navy); font-weight: 700; }
 .admin-gallery-queue { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; margin: .4rem 0; }
 .admin-gallery-queue-card, .admin-gallery-card { min-width: 0; padding: 1rem; border: 1px solid var(--police-line); border-radius: 12px; background: var(--police-white); box-shadow: 0 6px 18px rgba(11,31,75,.07); }
-.admin-gallery-queue-card img, .admin-gallery-card > img { display: block; width: 100%; max-height: 15rem; margin: 0 0 .7rem; border-radius: 8px; object-fit: cover; }
+.admin-gallery-queue-card img, .admin-gallery-queue-card video, .admin-gallery-card > img, .admin-gallery-card > video { display: block; width: 100%; max-height: 15rem; margin: 0 0 .7rem; border-radius: 8px; object-fit: cover; background: var(--police-navy-deep); }
 .admin-gallery-file-name { overflow-wrap: anywhere; font-size: .9rem; }
 .admin-gallery-queue-card label, .admin-gallery-edit-form label { display: grid; gap: .25rem; margin-top: .5rem; }
 .admin-gallery-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 1rem; margin: 1rem 0 2rem; }
